@@ -1,3 +1,5 @@
 _site/
 pool/
 *.deb
+__pycache__/
+*.pyc
