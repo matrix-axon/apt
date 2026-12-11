@@ -23,6 +23,8 @@ sudo apt install axon-server
 
 `sudo apt install axon` installs the desktop app. `apt upgrade` installs later releases.
 
+The repository carries `amd64` and `arm64` only. A machine that also has another architecture enabled, such as `i386`, prints a notice that the repository does not support it. The install still works. Add `Architectures: amd64` or `Architectures: arm64` to the source file to fetch only that architecture.
+
 The signing key fingerprint is `3A87 5F02 7344 9357 D87B 947B 6941 AF24 F703 5145`.
 The same value is in `archive-key.fingerprint`. The key expires on 2036-12-08.
 

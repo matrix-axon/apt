@@ -27,6 +27,6 @@ Signed-By: /usr/share/keyrings/axon-archive-keyring.gpg
 EOF
 sudo apt update
 sudo apt install axon-server</code></pre>
-  <p>The keyring is also at <a href="axon-archive-keyring.asc">axon-archive-keyring.asc</a>. <code>apt upgrade</code> installs later releases. To let unattended-upgrades take them, allow origin <code>Axon</code> and suite <code>stable</code>.</p>
+  <p>The keyring is also at <a href="axon-archive-keyring.asc">axon-archive-keyring.asc</a>. <code>apt upgrade</code> installs later releases. The repository carries amd64 and arm64 only. On a machine that also has another architecture enabled, such as i386, apt prints a notice and still installs. Add <code>Architectures: amd64</code> or <code>Architectures: arm64</code> to the source file to fetch only that architecture. To let unattended-upgrades take later releases, allow origin <code>Axon</code> and suite <code>stable</code>.</p>
 </body>
 </html>
