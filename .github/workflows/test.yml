@@ -1,0 +1,59 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    # The publish workflow records what it deployed here. That commit must not
+    # download the packages a second time.
+    paths-ignore:
+      - 'published.json'
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Test the archive scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Shellcheck and unit tests
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shellcheck
+          shellcheck scripts/build-archive.sh scripts/smoke.sh scripts/throwaway-key.sh
+          python3 -m unittest discover -s scripts -v
+          grep -Eq '^[0-9a-f]{40}$' archive-key.fingerprint
+
+  # What publishing does, short of deploying, with a key made for the run.
+  # No secret. The packages are the real release assets.
+  rehearse:
+    name: Rehearse the archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install archive tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends dpkg-dev apt-utils
+
+      - name: Fetch and check the packages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/releases.py fetch --pool-dir pool --record "$RUNNER_TEMP/published.json"
+
+      - name: Build and check the archive with a throwaway key
+        run: |
+          set -euo pipefail
+          scripts/throwaway-key.sh "$RUNNER_TEMP/throwaway"
+          APT_SIGNING_KEY_FILE="$RUNNER_TEMP/throwaway/secret.asc" \
+            APT_SIGNING_PASSPHRASE="$(cat "$RUNNER_TEMP/throwaway/passphrase")" \
+            scripts/build-archive.sh pool "$RUNNER_TEMP/published.json" "$RUNNER_TEMP/throwaway/fingerprint"
+          scripts/smoke.sh file _site

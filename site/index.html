@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Axon Debian repository</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+    code, pre { font-family: ui-monospace, monospace; }
+    pre { background: #f4f4f4; padding: 0.8rem 1rem; overflow-x: auto; }
+    code { font-size: 0.95em; }
+  </style>
+</head>
+<body>
+  <h1>Axon Debian repository</h1>
+  <p>Packages for <a href="https://github.com/matrix-axon/matrix-axon">Axon</a>, for Debian 12 and Ubuntu 22.04 or newer. <code>axon-server</code> is the server (amd64 and arm64). <code>axon</code> is the desktop app (amd64).</p>
+  <p>Signing key fingerprint: <code>@FINGERPRINT@</code></p>
+  <pre><code>sudo install -d -m 0755 /usr/share/keyrings
+curl -fsSL https://apt.matrixaxon.org/axon-archive-keyring.gpg \
+  | sudo tee /usr/share/keyrings/axon-archive-keyring.gpg &gt;/dev/null
+sudo tee /etc/apt/sources.list.d/axon.sources &gt;/dev/null &lt;&lt;'EOF'
+Types: deb
+URIs: https://apt.matrixaxon.org
+Suites: stable
+Components: main
+Signed-By: /usr/share/keyrings/axon-archive-keyring.gpg
+EOF
+sudo apt update
+sudo apt install axon-server</code></pre>
+  <p>The keyring is also at <a href="axon-archive-keyring.asc">axon-archive-keyring.asc</a>. <code>apt upgrade</code> installs later releases. To let unattended-upgrades take them, allow origin <code>Axon</code> and suite <code>stable</code>.</p>
+</body>
+</html>

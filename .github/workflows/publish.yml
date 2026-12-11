@@ -1,0 +1,193 @@
+# Builds the apt archive from matrix-axon's releases and serves it from this
+# repository's Pages site.
+#
+# It pulls on a schedule instead of being told, so neither repository holds a
+# credential for the other. A scheduled run publishes only when the releases
+# differ from published.json; a push or a run by hand always publishes.
+
+name: Publish
+
+on:
+  schedule:
+    - cron: '47 */3 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish.yml'
+      - 'archive.conf'
+      - 'archive-key.fingerprint'
+      - 'scripts/**'
+      - 'site/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Look for something to publish
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          publish=true
+          if [ "$EVENT" = schedule ]; then
+            publish=$(python3 scripts/releases.py changed --record published.json | tr -d '[:space:]')
+          fi
+          if [ "$publish" != true ] && [ "$publish" != false ]; then
+            echo "::error::unexpected plan result: $publish"
+            exit 1
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build and sign the archive
+    needs: plan
+    if: needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Holds the archive key; only the default branch may enter it.
+    environment: archive-signing
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install archive tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends dpkg-dev apt-utils
+
+      - name: Fetch and check the packages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/releases.py fetch --pool-dir pool --record "$RUNNER_TEMP/published.json"
+
+      - name: Sign and check the archive
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+          APT_SIGNING_PASSPHRASE: ${{ secrets.APT_SIGNING_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$APT_SIGNING_KEY" ] || [ -z "$APT_SIGNING_PASSPHRASE" ]; then
+            echo "::error::the archive-signing environment lacks APT_SIGNING_KEY or APT_SIGNING_PASSPHRASE (README.md)"
+            exit 1
+          fi
+          umask 077
+          mkdir -p "$RUNNER_TEMP/archive-key"
+          printf '%s\n' "$APT_SIGNING_KEY" > "$RUNNER_TEMP/archive-key/secret.asc"
+          APT_SIGNING_KEY_FILE="$RUNNER_TEMP/archive-key/secret.asc" \
+            scripts/build-archive.sh pool "$RUNNER_TEMP/published.json" archive-key.fingerprint
+          scripts/smoke.sh file _site
+          rm -rf "$RUNNER_TEMP/archive-key"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: published-record
+          path: ${{ runner.temp }}/published.json
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  verify:
+    name: Check the live repository
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Wait until Pages is serving the archive
+        run: |
+          set -euo pipefail
+          url=https://apt.matrixaxon.org
+          for _ in $(seq 1 30); do
+            if curl -fsI "$url/dists/stable/InRelease" >/dev/null; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::the repository did not appear at $url"
+          exit 1
+
+      - name: Check the published key and apt
+        run: |
+          set -euo pipefail
+          url=https://apt.matrixaxon.org
+          curl -fsSL -o "$RUNNER_TEMP/axon-archive-keyring.gpg" "$url/axon-archive-keyring.gpg"
+          got=$(gpg --batch --show-keys --with-colons "$RUNNER_TEMP/axon-archive-keyring.gpg" | awk -F: '$1=="fpr"{print tolower($10); exit}')
+          want=$(tr -d '[:space:]' < archive-key.fingerprint)
+          if [ "$got" != "$want" ]; then
+            echo "::error::published key is ${got:-missing}, expected $want"
+            exit 1
+          fi
+          curl -fsSL -o "$RUNNER_TEMP/Packages" "$url/dists/stable/main/binary-amd64/Packages"
+          python3 -c 'import pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); sys.exit("Packages is still gzip-compressed" if b.startswith(bytes([31,139])) else "Packages is not a package list" if not b.startswith(b"Package:") else 0)' "$RUNNER_TEMP/Packages"
+          scripts/smoke.sh https "$url" "$RUNNER_TEMP/axon-archive-keyring.gpg"
+
+  record:
+    name: Record what was published
+    needs: [plan, build, deploy, verify]
+    # Runs even when nothing was published, for the keepalive below.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Download the record
+        if: needs.verify.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: published-record
+
+      # GitHub disables a public repository's scheduled workflows after 60 days
+      # without activity. A new release makes a commit; a long gap between
+      # releases gets an empty one.
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all -- published.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: record the published releases"
+          elif [ $(($(date +%s) - $(git log -1 --format=%ct))) -gt $((45 * 24 * 3600)) ]; then
+            git commit --allow-empty -m "chore: keep the schedule alive"
+          else
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git push origin HEAD:main
