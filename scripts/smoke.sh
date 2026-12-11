@@ -25,6 +25,12 @@ run_one() {
 		-e MODE="$mode" \
 		-e REPO_URL="${REPO_URL:-}" \
 		"$@" "$image" sh -eu <<'EOF'
+# bookworm-slim does not trust public HTTPS until ca-certificates is installed,
+# and that install has to use the image's own sources.
+if [ "$MODE" != file ]; then
+	apt-get update
+	apt-get install -y ca-certificates
+fi
 rm -f /etc/apt/sources.list
 mkdir -p /etc/apt/sources.list.d /usr/share/keyrings
 find /etc/apt/sources.list.d -mindepth 1 -delete
