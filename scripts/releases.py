@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Takes axon-server and desktop .deb packages from matrix-axon's releases.
+"""Takes axon-server, desktop, and axon-tui .deb packages from matrix-axon's releases.
 
   releases.py changed --record published.json
       Print "true" if the packages to publish differ from the record, else
@@ -32,16 +32,20 @@ import urllib.request
 from pathlib import Path
 
 SOURCE_REPO = "matrix-axon/matrix-axon"
-# Pages sites are limited to 1 GB. A release is about 100 MB (both server
-# architectures and the desktop package), so five releases stay near 500 MB.
+# Pages sites are limited to 1 GB. A release is about 100 MB for both server
+# architectures and the desktop package. axon-tui adds about 8 MB per
+# architecture when the release has it, so five releases stay under the cap.
 KEEP = 5
 SERVER_PACKAGE = "axon-server"
 DESKTOP_PACKAGE = "axon"
+TUI_PACKAGE = "axon-tui"
 SERVER_ARCHES = ("amd64", "arm64")
 DESKTOP_ARCHES = ("amd64",)
+TUI_ARCHES = ("amd64", "arm64")
 FILENAME = {
     SERVER_PACKAGE: re.compile(r"^axon-server_(\d+\.\d+\.\d+(?:-\d+)?)_(amd64|arm64)\.deb$"),
     DESKTOP_PACKAGE: re.compile(r"^Axon_(\d+\.\d+\.\d+(?:-\d+)?)_(amd64)\.deb$"),
+    TUI_PACKAGE: re.compile(r"^axon-tui_(\d+\.\d+\.\d+(?:-\d+)?)_(amd64|arm64)\.deb$"),
 }
 
 API = f"https://api.github.com/repos/{SOURCE_REPO}/releases?per_page=100"
@@ -94,8 +98,8 @@ def candidate(release):
     """Packages to publish from one release, or None when it is not eligible.
 
     axon-server has to be present for both architectures. The desktop package
-    is included when this release has it and does not hold the others back
-    when it does not.
+    and axon-tui are included for each architecture this release has, and a
+    release that lacks them still publishes the server.
     """
     tag = release.get("tag_name", "")
     version = version_of(tag)
@@ -106,8 +110,10 @@ def candidate(release):
     if set(server) != set(SERVER_ARCHES):
         return None
     desktop = matching(release, tag, FILENAME[DESKTOP_PACKAGE], DESKTOP_PACKAGE, DESKTOP_ARCHES, want)
+    tui = matching(release, tag, FILENAME[TUI_PACKAGE], TUI_PACKAGE, TUI_ARCHES, want)
     chosen = [(SERVER_PACKAGE, arch, server[arch]) for arch in SERVER_ARCHES]
     chosen.extend((DESKTOP_PACKAGE, arch, desktop[arch]) for arch in DESKTOP_ARCHES if arch in desktop)
+    chosen.extend((TUI_PACKAGE, arch, tui[arch]) for arch in TUI_ARCHES if arch in tui)
     return chosen
 
 

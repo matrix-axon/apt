@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Installs the archive with apt and checks that both packages are candidates.
+# Installs the archive with apt and checks that axon-server and the desktop
+# app are candidates. axon-tui is checked when the archive lists it.
 #
 #   scripts/smoke.sh file <site-dir>
 #   scripts/smoke.sh https <url> <keyring>
@@ -55,6 +56,9 @@ check() {
 }
 check axon-server
 check axon
+if apt-cache show axon-tui >/dev/null 2>&1; then
+	check axon-tui
+fi
 EOF
 }
 
