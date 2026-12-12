@@ -23,13 +23,17 @@ def asset(name, ident, size=1):
     }
 
 
-def release(tag, ident=1, *, draft=False, prerelease=False, desktop=True, arm64=True, extra=()):
+def release(tag, ident=1, *, draft=False, prerelease=False, desktop=True, arm64=True, tui=False, extra=()):
     version = tag[1:] if tag.startswith("v") else "0.0.0"
     assets = [asset(f"axon-server_{version}-1_amd64.deb", ident), asset(f"axon-server_amd64.deb", ident + 50)]
     if arm64:
         assets.append(asset(f"axon-server_{version}-1_arm64.deb", ident + 1))
     if desktop:
         assets.append(asset(f"Axon_{version}_amd64.deb", ident + 2))
+    if tui:
+        assets.append(asset(f"axon-tui_{version}-1_amd64.deb", ident + 3))
+        if arm64:
+            assets.append(asset(f"axon-tui_{version}-1_arm64.deb", ident + 4))
     assets.extend(extra)
     return {"tag_name": tag, "draft": draft, "prerelease": prerelease, "assets": assets}
 
@@ -68,6 +72,45 @@ class Select(unittest.TestCase):
         ]
         self.assertEqual(tags(releases.select(listing)), ["v0.3.4"])
 
+    def test_includes_axon_tui_when_the_release_has_it(self):
+        chosen = releases.select([release("v0.3.4", tui=True)])
+        packages = [(package, arch) for package, arch, _ in chosen[0][1]]
+        self.assertEqual(
+            packages,
+            [
+                ("axon-server", "amd64"),
+                ("axon-server", "arm64"),
+                ("axon", "amd64"),
+                ("axon-tui", "amd64"),
+                ("axon-tui", "arm64"),
+            ],
+        )
+
+    def test_a_versionless_tui_alias_is_not_published(self):
+        chosen = releases.select(
+            [
+                release(
+                    "v0.3.4",
+                    tui=True,
+                    extra=(asset("axon-tui_amd64.deb", 70), asset("axon-tui.x86_64.rpm", 71)),
+                )
+            ]
+        )
+        ids = [item["id"] for _, _, item in chosen[0][1]]
+        self.assertNotIn(70, ids)
+        self.assertNotIn(71, ids)
+        self.assertIn(("axon-tui", "amd64"), [(package, arch) for package, arch, _ in chosen[0][1]])
+
+    def test_a_tui_package_from_another_version_is_ignored(self):
+        chosen = releases.select([release("v0.3.4", extra=(asset("axon-tui_0.1.0-1_amd64.deb", 80),))])
+        packages = [package for package, _, _ in chosen[0][1]]
+        self.assertNotIn("axon-tui", packages)
+
+    def test_two_tui_packages_for_one_architecture_are_refused(self):
+        broken = release("v0.3.4", tui=True, extra=(asset("axon-tui_0.3.4-1_amd64.deb", 81),))
+        with self.assertRaises(releases.Refused):
+            releases.select([broken])
+
     def test_two_packages_for_one_architecture_are_refused(self):
         broken = release(
             "v0.3.4",
@@ -96,6 +139,10 @@ class Changed(unittest.TestCase):
         servers = releases.select([release("v0.3.4", desktop=False)])
         self.assertTrue(releases.changed(self.selected, releases.listed(servers)))
 
+    def test_adding_the_tui_package_is_a_change(self):
+        with_tui = releases.select([release("v0.3.4", tui=True)])
+        self.assertTrue(releases.changed(with_tui, self.record))
+
     def test_extra_record_fields_are_not_a_change(self):
         recorded = [dict(entry, sha256="abc") for entry in self.record]
         self.assertFalse(releases.changed(self.selected, recorded))
@@ -121,7 +168,10 @@ class Versions(unittest.TestCase):
 class Packages(unittest.TestCase):
     def build_deb(self, root, package, version, arch):
         stage = root / package
-        (stage / "DEBIAN").mkdir(parents=True)
+        control = stage / "DEBIAN"
+        control.mkdir(parents=True)
+        # A 027 umask creates this as 0750, which dpkg-deb rejects.
+        control.chmod(0o755)
         (stage / "DEBIAN" / "control").write_text(
             textwrap.dedent(
                 f"""\
@@ -144,6 +194,14 @@ class Packages(unittest.TestCase):
             capture_output=True,
         )
         return deb
+
+    def test_inspect_accepts_an_axon_tui_package(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            deb = self.build_deb(Path(tmp), "axon-tui", "0.3.4-1", "arm64")
+            self.assertEqual(
+                releases.inspect(deb, "v0.3.4", "axon-tui", "arm64", "axon-tui_0.3.4-1_arm64.deb"),
+                "0.3.4-1",
+            )
 
     def test_inspect_accepts_a_package_that_matches_its_release(self):
         with tempfile.TemporaryDirectory() as tmp:

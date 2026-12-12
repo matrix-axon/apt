@@ -2,7 +2,7 @@
 
 The apt repository for [Axon](https://github.com/matrix-axon/matrix-axon), served at `https://apt.matrixaxon.org`.
 
-Debian 12 and Ubuntu 22.04 or newer, for `axon-server` (amd64 and arm64) and the `axon` desktop app (amd64).
+Debian 12 and Ubuntu 22.04 or newer, for `axon-server` and `axon-tui` (amd64 and arm64) and the `axon` desktop app (amd64).
 
 ## Install
 
@@ -21,7 +21,7 @@ sudo apt update
 sudo apt install axon-server
 ```
 
-`sudo apt install axon` installs the desktop app. `apt upgrade` installs later releases.
+`sudo apt install axon` installs the desktop app. `sudo apt install axon-tui` installs the terminal client. `apt upgrade` installs later releases.
 
 The repository carries `amd64` and `arm64` only. A machine that also has another architecture enabled, such as `i386`, prints a notice that the repository does not support it. The install still works. Add `Architectures: amd64` or `Architectures: arm64` to the source file to fetch only that architecture.
 
@@ -41,7 +41,7 @@ Unattended-Upgrade::Origins-Pattern {
 matrix-axon's release workflows attach the `.deb` files to each GitHub Release.
 The [Publish](.github/workflows/publish.yml) workflow here looks for new ones every three hours, and runs on a push to `main` or by hand.
 
-It takes the five newest stable `vX.Y.Z` releases that have `axon-server` for both amd64 and arm64, and the desktop `.deb` from those releases when it is there.
+It takes the five newest stable `vX.Y.Z` releases that have `axon-server` for both amd64 and arm64, and the desktop `.deb` and `axon-tui` from those releases when they are there.
 It checks each file's name, size, checksum, and control fields against the release, builds one `stable` suite, signs it, and deploys the result to this repository's Pages site.
 No `.deb` is committed.
 `published.json` records what the site holds.

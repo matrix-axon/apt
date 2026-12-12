@@ -13,7 +13,7 @@
 </head>
 <body>
   <h1>Axon Debian repository</h1>
-  <p>Packages for <a href="https://github.com/matrix-axon/matrix-axon">Axon</a>, for Debian 12 and Ubuntu 22.04 or newer. <code>axon-server</code> is the server (amd64 and arm64). <code>axon</code> is the desktop app (amd64).</p>
+  <p>Packages for <a href="https://github.com/matrix-axon/matrix-axon">Axon</a>, for Debian 12 and Ubuntu 22.04 or newer. <code>axon-server</code> is the server (amd64 and arm64). <code>axon</code> is the desktop app (amd64). <code>axon-tui</code> is the terminal client (amd64 and arm64).</p>
   <p>Signing key fingerprint: <code>@FINGERPRINT@</code></p>
   <pre><code>sudo install -d -m 0755 /usr/share/keyrings
 curl -fsSL https://apt.matrixaxon.org/axon-archive-keyring.gpg \
@@ -27,6 +27,6 @@ Signed-By: /usr/share/keyrings/axon-archive-keyring.gpg
 EOF
 sudo apt update
 sudo apt install axon-server</code></pre>
-  <p>The keyring is also at <a href="axon-archive-keyring.asc">axon-archive-keyring.asc</a>. <code>apt upgrade</code> installs later releases. The repository carries amd64 and arm64 only. On a machine that also has another architecture enabled, such as i386, apt prints a notice and still installs. Add <code>Architectures: amd64</code> or <code>Architectures: arm64</code> to the source file to fetch only that architecture. To let unattended-upgrades take later releases, allow origin <code>Axon</code> and suite <code>stable</code>.</p>
+  <p><code>sudo apt install axon</code> installs the desktop app. <code>sudo apt install axon-tui</code> installs the terminal client. The keyring is also at <a href="axon-archive-keyring.asc">axon-archive-keyring.asc</a>. <code>apt upgrade</code> installs later releases. The repository carries amd64 and arm64 only. On a machine that also has another architecture enabled, such as i386, apt prints a notice and still installs. Add <code>Architectures: amd64</code> or <code>Architectures: arm64</code> to the source file to fetch only that architecture. To let unattended-upgrades take later releases, allow origin <code>Axon</code> and suite <code>stable</code>.</p>
 </body>
 </html>
