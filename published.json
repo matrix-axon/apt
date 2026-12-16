@@ -1,5 +1,65 @@
 [
   {
+    "tag": "v0.3.8",
+    "package": "axon-server",
+    "version": "0.3.8-1",
+    "arch": "amd64",
+    "assetId": 887793167,
+    "assetUpdated": "2026-12-16T00:08:12Z",
+    "asset": "axon-server_0.3.8-1_amd64.deb",
+    "size": 51622574,
+    "sha256": "54d659125d3efbf28a5617b0aba703b59c18a42f49c9f6edddeb71266b3588c9",
+    "filename": "pool/main/a/axon-server/axon-server_0.3.8-1_amd64.deb"
+  },
+  {
+    "tag": "v0.3.8",
+    "package": "axon-server",
+    "version": "0.3.8-1",
+    "arch": "arm64",
+    "assetId": 887793166,
+    "assetUpdated": "2026-12-16T00:08:12Z",
+    "asset": "axon-server_0.3.8-1_arm64.deb",
+    "size": 50570518,
+    "sha256": "06fdb2d8e8cbac47fbc55b07f7242563a921ea8d3770646a0a96347ae71bcfee",
+    "filename": "pool/main/a/axon-server/axon-server_0.3.8-1_arm64.deb"
+  },
+  {
+    "tag": "v0.3.8",
+    "package": "axon",
+    "version": "0.3.8",
+    "arch": "amd64",
+    "assetId": 887810952,
+    "assetUpdated": "2026-12-16T00:13:38Z",
+    "asset": "Axon_0.3.8_amd64.deb",
+    "size": 7817638,
+    "sha256": "2a0f46d5ed59eccefe39d57a8f701a398f4e8c0d1225dfaf12f4ebc9ef7348ac",
+    "filename": "pool/main/a/axon/axon_0.3.8_amd64.deb"
+  },
+  {
+    "tag": "v0.3.8",
+    "package": "axon-tui",
+    "version": "0.3.8-1",
+    "arch": "amd64",
+    "assetId": 887763965,
+    "assetUpdated": "2026-12-15T23:58:37Z",
+    "asset": "axon-tui_0.3.8-1_amd64.deb",
+    "size": 7427830,
+    "sha256": "d0cab76f7f521388ec5955e7fc530e95c750654b52d27a29dbf1149c14573e1b",
+    "filename": "pool/main/a/axon-tui/axon-tui_0.3.8-1_amd64.deb"
+  },
+  {
+    "tag": "v0.3.8",
+    "package": "axon-tui",
+    "version": "0.3.8-1",
+    "arch": "arm64",
+    "assetId": 887763969,
+    "assetUpdated": "2026-12-15T23:58:37Z",
+    "asset": "axon-tui_0.3.8-1_arm64.deb",
+    "size": 7512390,
+    "sha256": "c73cc991399eae9c69dff13416ced975e3a7cdcde7d7477f16ef353f0ab0846c",
+    "filename": "pool/main/a/axon-tui/axon-tui_0.3.8-1_arm64.deb"
+  },
+  {
     "tag": "v0.3.7",
     "package": "axon-server",
     "version": "0.3.7-1",
@@ -190,41 +250,5 @@
     "size": 7794662,
     "sha256": "74514084011905dbd57ca7659330e9688b9a729c1462f9f81b2ad2ecaf297d64",
     "filename": "pool/main/a/axon/axon_0.3.4_amd64.deb"
-  },
-  {
-    "tag": "v0.3.3",
-    "package": "axon-server",
-    "version": "0.3.3-1",
-    "arch": "amd64",
-    "assetId": 857973945,
-    "assetUpdated": "2026-12-10T00:43:27Z",
-    "asset": "axon-server_0.3.3-1_amd64.deb",
-    "size": 50964644,
-    "sha256": "ea149060833e0c085e6203c0f8bff913a9dbc5dadb5b714824c0f631eb5e7497",
-    "filename": "pool/main/a/axon-server/axon-server_0.3.3-1_amd64.deb"
-  },
-  {
-    "tag": "v0.3.3",
-    "package": "axon-server",
-    "version": "0.3.3-1",
-    "arch": "arm64",
-    "assetId": 857973943,
-    "assetUpdated": "2026-12-10T00:43:28Z",
-    "asset": "axon-server_0.3.3-1_arm64.deb",
-    "size": 49938348,
-    "sha256": "55461dacf003e7b046bfacf06d5cef75fc62c5fc81b13261c4771ef06032f23e",
-    "filename": "pool/main/a/axon-server/axon-server_0.3.3-1_arm64.deb"
-  },
-  {
-    "tag": "v0.3.3",
-    "package": "axon",
-    "version": "0.3.3",
-    "arch": "amd64",
-    "assetId": 857977274,
-    "assetUpdated": "2026-12-10T00:44:31Z",
-    "asset": "Axon_0.3.3_amd64.deb",
-    "size": 7794624,
-    "sha256": "339031a5eb00f2a0da0869232c77dc9bcc4d88e1501d8a4d7c82ebe4e9de7d12",
-    "filename": "pool/main/a/axon/axon_0.3.3_amd64.deb"
   }
 ]
