@@ -1,5 +1,65 @@
 [
   {
+    "tag": "v0.3.12",
+    "package": "axon-server",
+    "version": "0.3.12-1",
+    "arch": "amd64",
+    "assetId": 906066327,
+    "assetUpdated": "2026-12-19T13:18:30Z",
+    "asset": "axon-server_0.3.12-1_amd64.deb",
+    "size": 52202064,
+    "sha256": "f3eff26f82eff4ef0783df0cb910c20957b4527d8e69bad03d4653fa76d67efa",
+    "filename": "pool/main/a/axon-server/axon-server_0.3.12-1_amd64.deb"
+  },
+  {
+    "tag": "v0.3.12",
+    "package": "axon-server",
+    "version": "0.3.12-1",
+    "arch": "arm64",
+    "assetId": 906066322,
+    "assetUpdated": "2026-12-19T13:18:31Z",
+    "asset": "axon-server_0.3.12-1_arm64.deb",
+    "size": 51175642,
+    "sha256": "7e70d3003e029fa536ada0f07573ad9e276372721e3e3934c824b4efc57ca0e5",
+    "filename": "pool/main/a/axon-server/axon-server_0.3.12-1_arm64.deb"
+  },
+  {
+    "tag": "v0.3.12",
+    "package": "axon",
+    "version": "0.3.12",
+    "arch": "amd64",
+    "assetId": 906038338,
+    "assetUpdated": "2026-12-19T13:10:09Z",
+    "asset": "Axon_0.3.12_amd64.deb",
+    "size": 7925670,
+    "sha256": "bf5bf67166cbd245f58cee0cdd29292f7c0f1ba443b5b7739b72ffbcc1b38085",
+    "filename": "pool/main/a/axon/axon_0.3.12_amd64.deb"
+  },
+  {
+    "tag": "v0.3.12",
+    "package": "axon-tui",
+    "version": "0.3.12-1",
+    "arch": "amd64",
+    "assetId": 905997953,
+    "assetUpdated": "2026-12-19T12:59:21Z",
+    "asset": "axon-tui_0.3.12-1_amd64.deb",
+    "size": 7454542,
+    "sha256": "756260f6eef9ec7da611d4f41da895d75b6e279c4d65c71e926cb03eef1cac87",
+    "filename": "pool/main/a/axon-tui/axon-tui_0.3.12-1_amd64.deb"
+  },
+  {
+    "tag": "v0.3.12",
+    "package": "axon-tui",
+    "version": "0.3.12-1",
+    "arch": "arm64",
+    "assetId": 905997956,
+    "assetUpdated": "2026-12-19T12:59:22Z",
+    "asset": "axon-tui_0.3.12-1_arm64.deb",
+    "size": 7541880,
+    "sha256": "6ab3fd4e401c9ae68f45b8be3529501e8799db90b19329ff576b515e45ee3a8d",
+    "filename": "pool/main/a/axon-tui/axon-tui_0.3.12-1_arm64.deb"
+  },
+  {
     "tag": "v0.3.11",
     "package": "axon-server",
     "version": "0.3.11-1",
@@ -238,65 +298,5 @@
     "size": 7512390,
     "sha256": "c73cc991399eae9c69dff13416ced975e3a7cdcde7d7477f16ef353f0ab0846c",
     "filename": "pool/main/a/axon-tui/axon-tui_0.3.8-1_arm64.deb"
-  },
-  {
-    "tag": "v0.3.7",
-    "package": "axon-server",
-    "version": "0.3.7-1",
-    "arch": "amd64",
-    "assetId": 882563075,
-    "assetUpdated": "2026-12-15T00:53:59Z",
-    "asset": "axon-server_0.3.7-1_amd64.deb",
-    "size": 51521882,
-    "sha256": "fdba4c04e00df81b3fe40c7ea296073ae4abdad4fd4de24dbd0e56b36d591a07",
-    "filename": "pool/main/a/axon-server/axon-server_0.3.7-1_amd64.deb"
-  },
-  {
-    "tag": "v0.3.7",
-    "package": "axon-server",
-    "version": "0.3.7-1",
-    "arch": "arm64",
-    "assetId": 882563073,
-    "assetUpdated": "2026-12-15T00:53:59Z",
-    "asset": "axon-server_0.3.7-1_arm64.deb",
-    "size": 50458774,
-    "sha256": "29fd4bd6d1d20766158f1f4b13e461e75588de1ffb13421f5e59920f406e5541",
-    "filename": "pool/main/a/axon-server/axon-server_0.3.7-1_arm64.deb"
-  },
-  {
-    "tag": "v0.3.7",
-    "package": "axon",
-    "version": "0.3.7",
-    "arch": "amd64",
-    "assetId": 882564068,
-    "assetUpdated": "2026-12-15T00:54:16Z",
-    "asset": "Axon_0.3.7_amd64.deb",
-    "size": 7813784,
-    "sha256": "9c842921230ac5d5433f45a1f25a3999bf364843247495e2e4216d89c3f5d37a",
-    "filename": "pool/main/a/axon/axon_0.3.7_amd64.deb"
-  },
-  {
-    "tag": "v0.3.7",
-    "package": "axon-tui",
-    "version": "0.3.7-1",
-    "arch": "amd64",
-    "assetId": 882489514,
-    "assetUpdated": "2026-12-15T00:30:10Z",
-    "asset": "axon-tui_0.3.7-1_amd64.deb",
-    "size": 7430032,
-    "sha256": "89bd7ed40435870176d71fa26ed781183361f5bf523f3e79ef5cc8a3fc9830aa",
-    "filename": "pool/main/a/axon-tui/axon-tui_0.3.7-1_amd64.deb"
-  },
-  {
-    "tag": "v0.3.7",
-    "package": "axon-tui",
-    "version": "0.3.7-1",
-    "arch": "arm64",
-    "assetId": 882489515,
-    "assetUpdated": "2026-12-15T00:30:11Z",
-    "asset": "axon-tui_0.3.7-1_arm64.deb",
-    "size": 7510710,
-    "sha256": "e213fca5deed6e5354c1801f9c19f8d3335f3011676dd4e2b15bc1835f316d2b",
-    "filename": "pool/main/a/axon-tui/axon-tui_0.3.7-1_arm64.deb"
   }
 ]
