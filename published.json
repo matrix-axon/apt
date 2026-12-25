@@ -25,6 +25,18 @@
   },
   {
     "tag": "v0.3.16",
+    "package": "axon",
+    "version": "0.3.16",
+    "arch": "amd64",
+    "assetId": 941771392,
+    "assetUpdated": "2026-12-25T17:12:04Z",
+    "asset": "Axon_0.3.16_amd64.deb",
+    "size": 7944576,
+    "sha256": "2efbe64497fa313234402e6bec46413188a0344b23da3448c005dfac875778c2",
+    "filename": "pool/main/a/axon/axon_0.3.16_amd64.deb"
+  },
+  {
+    "tag": "v0.3.16",
     "package": "axon-tui",
     "version": "0.3.16-1",
     "arch": "amd64",
